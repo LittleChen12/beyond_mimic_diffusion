@@ -57,12 +57,12 @@ def main() -> None:
             noise = torch.randn_like(clean_batch)
             noisy = alpha.sqrt()[:, None, None] * clean_batch + (1.0 - alpha).sqrt()[:, None, None] * noise
             pred = model(noisy, t)
-            loss = torch.mean((pred - noise) ** 2)
+            loss = torch.mean((pred - clean_batch) ** 2)
             opt.zero_grad()
             loss.backward()
             opt.step()
             losses.append(float(loss.detach().cpu()))
-        history.append({"epoch": epoch, "noise_mse": float(np.mean(losses))})
+        history.append({"epoch": epoch, "x0_mse": float(np.mean(losses))})
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -74,6 +74,7 @@ def main() -> None:
             "depth": args.depth,
             "heads": args.heads,
             "diffusion_steps": args.diffusion_steps,
+            "objective": "x0",
         },
         output,
     )
